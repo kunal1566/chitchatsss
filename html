@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            background-color: #fff;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 30%;
+            border-right: 1px solid #e9edef;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: #f0f2f5;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9edef;
+        }
+
+        .search-bar {
+            background-color: #f0f2f5;
+            padding: 10px 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            background-color: #fff;
+            font-size: 14px;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9edef;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: #f5f6f6;
+        }
+
+        .chat-item.active {
+            background-color: #f0f2f5;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #25D366;
+            margin-right: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .chat-preview {
+            font-size: 14px;
+            color: #667781;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        /* Main Chat */
+        .main-chat {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            background-color: #e5ddd6;
+            position: relative;
+        }
+
+        .chat-header {
+            background-color: #f0f2f5;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e9edef;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #25D366;
+            margin-right: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .chat-header-name {
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-image: url("https://placehold.co/600x1000/ffffff/e5ddd6?text=WhatsApp\\nBackground");
+            background-size: cover;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 60%;
+            word-wrap: break-word;
+        }
+
+        .message-text {
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .sent {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .sent .message-text {
+            background-color: #d9fdd3;
+            border-top-right-radius: 0;
+        }
+
+        .received {
+            margin-right: auto;
+        }
+
+        .received .message-text {
+            background-color: #ffffff;
+            border-top-left-radius: 0;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #667781;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sent .message-time {
+            justify-content: flex-end;
+        }
+
+        .message-status {
+            margin-left: 5px;
+        }
+
+        .input-area {
+            background-color: #f0f2f5;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #e9edef;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .send-button {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .send-button:hover {
+            background-color: #128C7E;
+        }
+
+        /* Login screen */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .login-box {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #128C7E;
+        }
+
+        .login-message {
+            margin-bottom: 30px;
+            color: #667781;
+            line-height: 1.5;
+        }
+
+        .phone-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e9edef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background-color: #25D366;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .login-button:hover {
+            background-color: #128C7E;
+        }
+
+        /* Welcome screen */
+        .welcome-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+        }
+
+        .welcome-box {
+            text-align: center;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .welcome-icon {
+            font-size: 100px;
+            color: #128C7E;
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #128C7E;
+        }
+
+        .welcome-message {
+            margin-bottom: 30px;
+            color: #667781;
+            line-height: 1.5;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 40%;
+            }
+
+            .main-chat {
+                width: 100%;
+                height: 60%;
+            }
+
+            .chat-list {
+                height: calc(100% - 110px);
+            }
+
+            .chat-messages {
+                height: calc(100% - 120px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1 class="login-title">WhatsApp MVP</h1>
+            <p class="login-message">Enter your phone number to get started. Your phone number will be your identity on WhatsApp.</p>
+            <input type="tel" class="phone-input" id="phoneInput" placeholder="Enter phone number" required>
+            <button class="login-button" id="loginButton">Continue</button>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar with contacts -->
+        <div class="sidebar">
+            <div class="header">
+                <div style="font-weight: bold; color: #128C7E;">WhatsApp MVP</div>
+                <div id="currentUserPhone"></div>
+            </div>
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search or start new chat">
+            </div>
+            <div class="chat-list" id="chatList">
+                <!-- Contacts will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Main chat area -->
+        <div class="main-chat">
+            <div class="chat-header" id="chatHeader" style="display: none;">
+                <div class="chat-header-avatar" id="currentChatAvatar"></div>
+                <div class="chat-header-name" id="currentChatName"></div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be loaded here -->
+                <div style="text-align: center; color: #667781; margin-top: 20px;" id="noChatSelected">
+                    Select a chat to start messaging
+                </div>
+            </div>
+            <div class="input-area" id="inputArea" style="display: none;">
+                <input type="text" class="message-input" id="messageInput" placeholder="Type a message">
+                <button class="send-button" id="sendButton">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        New message received
+    </div>
+
+    <script>
+        // Sample contacts data (in a real app, this would come from the user's address book)
+        const contacts = [
+            { name: "John Doe", phone: "+1234567890", lastMessage: "Hey, how are you doing?", time: "10:30 AM" },
+            { name: "Jane Smith", phone: "+1987654321", lastMessage: "Can we meet tomorrow?", time: "9:15 AM" },
+            { name: "Mike Johnson", phone: "+1122334455", lastMessage: "Thanks for the info!", time: "Yesterday" },
+            { name: "Sarah Williams", phone: "+1555666777", lastMessage: "Did you see the news?", time: "Yesterday" },
+            { name: "David Brown", phone: "+1888999000", lastMessage: "Let me check and get back to you", time: "Monday" }
+        ];
+
+        // Sample conversation history
+        const conversations = {
+            "+1234567890": [
+                { sender: "+1234567890", text: "Hey there!", time: "10:25 AM", status: "read" },
+                { sender: "me", text: "Hi John! How are you?", time: "10:26 AM", status: "read" },
+                { sender: "+1234567890", text: "I'm good, thanks for asking. How about you?", time: "10:28 AM", status: "read" },
+                { sender: "me", text: "Doing well! Just working on some projects.", time: "10:29 AM", status: "read" },
+                { sender: "+1234567890", text: "Hey, how are you doing?", time: "10:30 AM", status: "read" }
+            ],
+            "+1987654321": [
+                { sender: "+1987654321", text: "Hi there!", time: "9:10 AM", status: "read" },
+                { sender: "me", text: "Hello Jane!", time: "9:12 AM", status: "read" },
+                { sender: "+1987654321", text: "Are you free tomorrow?", time: "9:13 AM", status: "read" },
+                { sender: "me", text: "I think so, what time?", time: "9:14 AM", status: "read" },
+                { sender: "+1987654321", text: "Can we meet tomorrow?", time: "9:15 AM", status: "read" }
+            ],
+            "+1122334455": [
+                { sender: "me", text: "Mike, I found that article you were looking for", time: "3:45 PM", status: "read" },
+                { sender: "+1122334455", text: "Great! Can you send me the link?", time: "3:50 PM", status: "read" },
+                { sender: "me", text: "Here you go: example.com/article", time: "3:51 PM", status: "read" },
+                { sender: "+1122334455", text: "Thanks for the info!", time: "4:00 PM", status: "read" }
+            ],
+            "+1555666777": [
+                { sender: "+1555666777", text: "Did you see the news today?", time: "5:30 PM", status: "read" },
+                { sender: "me", text: "No, what happened?", time: "5:35 PM", status: "read" }
+            ],
+            "+1888999000": [
+                { sender: "me", text: "David, do you have those files ready?", time: "2:15 PM", status: "read" },
+                { sender: "+1888999000", text: "I'm still working on them", time: "2:20 PM", status: "read" },
+                { sender: "me", text: "When do you think they'll be done?", time: "2:21 PM", status: "read" },
+                { sender: "+1888999000", text: "Let me check and get back to you", time: "2:25 PM", status: "read" }
+            ]
+        };
+
+        // DOM elements
+        const loginScreen = document.getElementById('loginScreen');
+        const appContainer = document.getElementById('appContainer');
+        const phoneInput = document.getElementById('phoneInput');
+        const loginButton = document.getElementById('loginButton');
+        const currentUserPhone = document.getElementById('currentUserPhone');
+        const chatList = document.getElementById('chatList');
+        const chatHeader = document.getElementById('chatHeader');
+        const currentChatAvatar = document.getElementById('currentChatAvatar');
+        const currentChatName = document.getElementById('currentChatName');
+        const chatMessages = document.getElementById('chatMessages');
+        const noChatSelected = document.getElementById('noChatSelected');
+        const inputArea = document.getElementById('inputArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const notification = document.getElementById('notification');
+
+        let currentUser = null;
+        let currentChat = null;
+
+        // Initialize the app
+        function initApp() {
+            loginButton.addEventListener('click', handleLogin);
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Simulate push notifications
+            setInterval(simulatePushNotification, 15000);
+        }
+
+        // Handle login
+        function handleLogin() {
+            const phoneNumber = phoneInput.value.trim();
+            
+            if (!phoneNumber) {
+                alert('Please enter your phone number');
+                return;
+            }
+
+            currentUser = {
+                phone: phoneNumber
+            };
+
+            // In a real app, this would verify the phone number, but we'll just proceed
+            loginScreen.style.display = 'none';
+            appContainer.style.display = 'flex';
+            currentUserPhone.textContent = phoneNumber;
+
+            loadContacts();
+        }
+
+        // Load contacts (from address book sync)
+        function loadContacts() {
+            chatList.innerHTML = '';
+            
+            contacts.forEach(contact => {
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                chatItem.dataset.phone = contact.phone;
+                
+                chatItem.innerHTML = `
+                    <div class="chat-avatar">${contact.name.charAt(0)}</div>
+                    <div class="chat-info">
+                        <div class="chat-name">${contact.name}</div>
+                        <div class="chat-preview">${contact.lastMessage}</div>
+                    </div>
+                    <div class="chat-time">${contact.time}</div>
+                `;
+                
+                chatItem.addEventListener('click', () => openChat(contact.phone));
+                chatList.appendChild(chatItem);
+            });
+        }
+
+        // Open a chat with a contact
+        function openChat(phone) {
+            currentChat = phone;
+            const contact = contacts.find(c => c.phone === phone);
+            
+            // Update UI
+            chatHeader.style.display = 'flex';
+            noChatSelected.style.display = 'none';
+            inputArea.style.display = 'flex';
+            
+            currentChatName.textContent = contact.name;
+            currentChatAvatar.textContent = contact.name.charAt(0);
+            
+            // Load messages
+            loadMessages(phone);
+            
+            // Mark as read
+            markAsRead(phone);
+        }
+
+        // Load messages for a chat
+        function loadMessages(phone) {
+            chatMessages.innerHTML = '';
+            
+            const messages = conversations[phone] || [];
+            
+            messages.forEach(message => {
+                const isMe = message.sender === 'me';
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                
+                let statusIcon = '';
+                if (isMe) {
+                    if (message.status === 'read') {
+                        statusIcon = '<span class="message-status">✓✓</span>';
+                    } else if (message.status === 'delivered') {
+                        statusIcon = '<span class="message-status">✓</span>';
+                    } else if (message.status === 'sent') {
+                        statusIcon = '<span class="message-status"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#667781" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>';
+                    }
+                }
+                
+                messageDiv.innerHTML = `
+                    <div class="message-text">${message.text}</div>
+                    <div class="message-time">
+                        ${message.time}
+                        ${statusIcon}
+                    </div>
+                `;
+                
+                chatMessages.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Send a message
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            
+            if (!text || !currentChat) return;
+            
+            // Create message object
+            const newMessage = {
+                sender: 'me',
+                text: text,
+                time: getCurrentTime(),
+                status: 'sent' // In a real app, this would update when delivered/read
+            };
+            
+            // Add to conversation
+            if (!conversations[currentChat]) {
+                conversations[currentChat] = [];
+            }
+            conversations[currentChat].push(newMessage);
+            
+            // Display message
+            loadMessages(currentChat);
+            
+            // Clear input
+            messageInput.value = '';
+            
+            // Simulate reply after a delay
+            setTimeout(() => simulateReply(currentChat), 2000);
+        }
+
+        // Mark messages as read
+        function markAsRead(phone) {
+            const messages = conversations[phone] || [];
+            
+            messages.forEach(message => {
+                if (message.sender !== 'me' && message.status !== 'read') {
+                    message.status = 'read';
+                }
+            });
+        }
+
+        // Simulate typing indicator/notification (would be push notifications in real app)
+        function simulatePushNotification() {
+            // Randomly decide whether to show a notification (25% chance)
+            if (Math.random() < 0.25) {
+                // Pick a random contact that's not the current chat
+                const availableContacts = contacts.filter(c => c.phone !== currentChat);
+                if (availableContacts.length === 0) return;
+                
+                const randomContact = availableContacts[Math.floor(Math.random() * availableContacts.length)];
+                const randomMessages = [
+                    "Hey, are you there?",
+                    "Can you call me when you're free?",
+                    "Did you see my last message?",
+                    "Hi! How are you?",
+                    "Just checking in"
+                ];
+                const randomMessage = randomMessages[Math.floor(Math.random() * randomMessages.length)];
+                
+                // Add to conversation
+                if (!conversations[randomContact.phone]) {
+                    conversations[randomContact.phone] = [];
+                }
+                
+                const newMessage = {
+                    sender: randomContact.phone,
+                    text: randomMessage,
+                    time: getCurrentTime(),
+                    status: 'delivered'
+                };
+                
+                conversations[randomContact.phone].push(newMessage);
+                
+                // Show notification
+                notification.textContent = `${randomContact.name}: ${randomMessage}`;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 5000);
+                
+                // Update last message in chat list
+                updateChatLastMessage(randomContact.phone, randomMessage);
+            }
+        }
+
+        // Simulate a reply from the current chat
+        function simulateReply(phone) {
+            if (!currentChat || phone !== currentChat) return;
+            
+            const replyMessages = [
+                "Got it, thanks!",
+                "I'll get back to you later",
+                "Sounds good",
+                "Can we talk more about this?",
+                "👍",
+                "Okay",
+                "That's interesting"
+            ];
+            
+            const randomMessage = replyMessages[Math.floor(Math.random() * replyMessages.length)];
+            
+            // Add to conversation
+            if (!conversations[phone]) {
+                conversations[phone] = [];
+            }
+            
+            const newMessage = {
+                sender: phone,
+                text: randomMessage,
+                time: getCurrentTime(),
+                status: 'delivered'
+            };
+            
+            conversations[phone].push(newMessage);
+            
+            // Display message if we're in this chat
+            if (currentChat === phone) {
+                loadMessages(phone);
+                markAsRead(phone);
+            } else {
+                // Otherwise just update last message in chat list
+                updateChatLastMessage(phone, randomMessage);
+            }
+        }
+
+        // Update last message in chat list
+        function updateChatLastMessage(phone, message) {
+            const chatItems = document.querySelectorAll('.chat-item');
+            
+            chatItems.forEach(item => {
+                if (item.dataset.phone === phone) {
+                    const preview = item.querySelector('.chat-preview');
+                    const time = item.querySelector('.chat-time');
+                    
+                    if (preview) preview.textContent = message;
+                    if (time) time.textContent = getCurrentTime();
+                    
+                    // Highlight if not current chat
+                    if (currentChat !== phone) {
+                        item.style.backgroundColor = '#f5f6f6';
+                    }
+                }
+            });
+        }
+
+        // Helper function to get current time
+        function getCurrentTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+            return `${hours}:${minutes} ${ampm}`;
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
